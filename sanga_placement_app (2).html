@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sang’a Senior School Placements 2026</title>
+<meta name="claude:search" content="Dashboard of Sang’a school learners’ KJSEA results and senior school placements, with a year dropdown (2025, 2026). Browse and filter learners by pathway, cluster and performance level, see subject scores, school lists and analysis charts. Similar to a school results analysis or placement tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--pr:#1b4332;--st:#0d9488;--ss:#d4a017}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#162033;--tx:#e8eef7;--mu:#94a3b8;--bd:#26344d;--pr:#74c69d;--st:#2dd4bf;--ss:#fbbf24}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#162033;--tx:#e8eef7;--mu:#94a3b8;--bd:#26344d;--pr:#74c69d;--st:#2dd4bf;--ss:#fbbf24}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,Arial,sans-serif;max-width:720px;margin:auto;padding-bottom:30px}
+header{padding:16px 14px 6px}h1{font-size:19px;margin:0}header p{margin:2px 0 0;color:var(--mu);font-size:12px}
+nav{display:flex;gap:6px;padding:8px 14px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{flex:1;padding:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-weight:600}
+nav button.on{background:var(--pr);color:var(--bg);border-color:var(--pr)}
+main{padding:4px 14px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.st{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;text-align:center}.st b{display:block;font-size:20px}.st span{font-size:11px;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px;margin-bottom:8px}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin:6px 0 10px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.mu{color:var(--mu);font-size:12px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;color:#fff}
+.EE{background:#2563eb}.ME{background:#16a34a}.AE{background:#d97706}.BE{background:#dc2626}.NR{background:#64748b}
+.bar{height:8px;border-radius:5px;background:var(--bd);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--pr)}
+.br{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.br u{text-decoration:none;width:78px;flex:none}.br em{width:56px;text-align:right;font-style:normal;flex:none}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#md>div{background:var(--card);width:100%;max-width:720px;max-height:88%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+h3{margin:12px 0 4px;font-size:15px}.x{float:right;border:0;background:var(--bd);color:var(--tx);border-radius:50%;width:32px;height:32px;font-size:16px}
+.btn{padding:10px 13px;border:0;border-radius:10px;background:var(--pr);color:var(--bg);font-weight:700;font-size:14px;white-space:nowrap}.dng{background:#dc2626;color:#fff}label{display:block;margin:8px 0 2px}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:30;font-size:14px}
+</style></head><body>
+<header><h1>Sang’a Senior School Placements</h1><p id="sub"></p><div class="row" style="margin-top:8px;justify-content:flex-start;gap:8px"><select id="yr" aria-label="Year" style="max-width:130px"></select><button id="adm" class="btn" onclick="adminToggle()"></button><button id="addyr" class="btn" style="display:none" onclick="yrForm()">＋ Year</button></div></header>
+<nav id="nav"></nav><main id="app"></main>
+<div id="md"><div id="mb"></div></div><div id="toast"></div>
+<script>
+const SUB=["English","Kiswahili","Maths","Int. Science","SST","CRE","Pre-Tech","Agriculture","CA&S"];
+const PT={EE1:8,EE2:7,ME1:6,ME2:5,AE1:4,AE2:3,BE1:2,BE2:1};
+const RAW26=`Babaiyo Nyausi|MAKUENI BOYS|B000983565|STEM|C1|Building & Construction, Business Studies, Computer Studies|17|BE1 AE2 BE1 AE2 AE2 BE1 AE2 AE2 AE1|25|AE2
+Jessi Morias|NAROMORU BOYS|B003096670|SOCIAL SCIENCES|C2|Geography, History & Citizenship, Literature in English|1|ME1 ME1 AE1 ME1 EE2 ME1 ME2 EE2 ME2|52|ME1
+Namunyak Mureiyiani|ST. JUDE NTURUKUMA SEC SCH|B000368093|STEM|C2|Agriculture, Biology, Chemistry|2|ME2 ME2 AE2 ME2 ME2 ME2 AE1 ME1 ME2|43|ME2
+Jecinta Kelele|KALALU GIRLS SEC SCH|B000979271|STEM|C3|Agriculture, Biology, Home Science|17|AE2 AE2 BE2 AE2 BE1 BE1 AE2 AE1 AE1|25|AE2
+Jefas Saitabau Kiperus|NGAREMARA SEC|B000960007|SOCIAL SCIENCES|C3|Business Studies, Christian Religious Education, History & Citizenship|15|AE2 AE2 BE1 AE2 AE2 BE1 AE2 ME2 AE1|28|AE2
+Judy Serena|KALALU GIRLS SEC SCH|B000978900|STEM|C3|Agriculture, Biology, Chemistry|9|AE1 ME2 AE2 AE1 AE1 AE1 AE2 ME2 ME2|37|AE1
+Loitoip Rumpe|NTUENE|B000367870|SOCIAL SCIENCES|C3|General Science, Geography, History & Citizenship|6|AE1 ME2 AE2 ME2 ME2 AE1 AE1 ME2 ME2|40|AE1
+Micheal Saitabou|ELSA SEC|A002368668|STEM|C3|Agriculture, Biology, Chemistry|5|ME2 ME2 AE2 ME2 AE1 AE1 AE1 ME1 ME2|41|ME2
+Namerian Nyausi|KALALU GIRLS SEC SCH|B000967689|STEM|C3|Agriculture, Biology, Home Science|20|BE1 AE2 BE1 AE2 BE2 BE1 AE2 AE2 AE1|23|AE2
+Neema Rechael|KALALU GIRLS SEC SCH|B000979440|STEM|C3|Agriculture, Biology, Chemistry|7|ME2 ME2 AE2 AE1 AE1 AE1 ME2 ME2 AE1|39|AE1
+Ruth Nyawira|MALEK GIRLS SECONDARY SCHOOL|B001165966|STEM|C3|Agriculture, Biology, Home Science|4|ME2 ME2 AE2 ME2 ME2 AE2 ME2 ME1 ME2|42|ME2
+Sabina Kiyaa|URUKU GIRLS|B000983810|SOCIAL SCIENCES|C3|Business Studies, Computer Studies, History & Citizenship|2|ME2 ME1 AE2 ME2 ME2 AE1 AE1 ME1 ME2|43|ME2
+Agnes Malawi|KIMANJO MIXED SEC|B000367531|SOCIAL SCIENCES|C4|Business Studies, Geography, History & Citizenship|12|AE2 ME2 BE1 AE1 AE2 AE2 AE2 ME2 AE1|32|AE1
+Beth Nashipae|KIMANJO MIXED SEC|B001029031|SOCIAL SCIENCES|C4|Business Studies, Geography, History & Citizenship|17|AE2 AE2 BE1 AE2 BE2 BE1 AE2 AE1 AE1|25|AE2
+Dayana Naitutae|DOLDOL MIXED SECONDARY SCHOOL|B000983532|SOCIAL SCIENCES|C4|Business Studies, Geography, History & Citizenship|11|AE2 ME2 AE2 AE1 AE2 AE2 AE2 AE1 ME2|33|AE1
+Kiroroi Naitutai|NGARE NDARE MIXED DAY SEC|B000092957|SOCIAL SCIENCES|C4|Geography, History & Citizenship, Literature in English|25|BE1 BE2 BE2 AE2 BE1 BE1 BE1 AE2 AE1|20|BE1
+Leah Mureiyiani|NGARE NDARE MIXED DAY SEC|B000979601|STEM|C4|Agriculture, Biology, Chemistry|13|AE2 AE2 BE1 AE1 AE2 AE2 AE2 ME2 AE1|30|AE2
+Letemut Mureiyiani|NGARE NDARE MIXED DAY SEC|B000979413|SOCIAL SCIENCES|C4|Geography, History & Citizenship, Literature in English|28|BE1 BE1 BE2 BE1 BE2 BE2 BE2 BE2 BE2|12|BE2
+Makesen Kiperus|KITHITHINA MIXED DAY SECONDARY|B000992321|SOCIAL SCIENCES|C4|Business Studies, Christian Religious Education, Geography|8|ME2 ME2 AE2 ME2 AE1 AE2 AE1 ME2 AE1|38|AE1
+Mariana Kinyaga|NGARE NDARE MIXED DAY SEC|B000976249|SOCIAL SCIENCES|C4|Geography, History & Citizenship, Literature in English|21|BE1 BE1 BE1 AE2 BE2 BE1 BE1 AE2 AE1|21|BE1
+Mataiyan Kiyaa|NGARE NDARE MIXED DAY SEC|B000983758|SOCIAL SCIENCES|C4|Geography, History & Citizenship, Literature in English|13|AE2 AE2 AE2 ME2 BE1 AE2 AE2 AE1 AE1|30|AE2
+Murera Sarah Kinyaga|KIMANJO MIXED SEC|B000978889|STEM|C4|Agriculture, Biology, Chemistry|10|AE1 AE1 AE2 AE1 AE2 AE1 AE1 ME2 ME2|36|AE1
+Naramat Kolua|NGARE NDARE MIXED DAY SEC|B000368786|SOCIAL SCIENCES|C4|Geography, History & Citizenship, Literature in English|16|BE1 AE2 BE1 AE1 AE2 BE1 AE2 AE1 AE1|27|AE2
+Naseyian Sarbabi|NGARE NDARE MIXED DAY SEC|B000979539|SOCIAL SCIENCES|C4|Geography, History & Citizenship, Literature in English|21|BE1 BE1 BE2 AE2 BE1 BE1 AE2 AE2 AE1|21|BE1
+Nila Nyausi|NGARE NDARE MIXED DAY SEC|B000968915|SOCIAL SCIENCES|C4|Geography, History & Citizenship, Literature in English|21|BE1 BE2 BE1 AE2 BE1 BE1 BE1 AE2 AE1|21|BE1
+Nkarati Shuel|NGARE NDARE MIXED DAY SEC|B001982023|SOCIAL SCIENCES|C4|Geography, History & Citizenship, Literature in English|25|BE1 BE1 BE1 BE1 AE2 BE2 BE1 AE2 AE2|20|BE1
+Salina Kodei|NGARE NDARE MIXED DAY SEC|B000978216|SOCIAL SCIENCES|C4|Geography, History & Citizenship, Literature in English|27|BE1 BE2 BE2 AE2 BE1 BE2 BE1 AE1 AE2|19|BE1
+Yasoi Leeria|ST PAULS KIWANJANI|B001411690|SOCIAL SCIENCES|C4|Business Studies, Geography, History & Citizenship|21|AE2 BE1 BE1 BE1 BE2 BE1 BE1 AE1 AE2|21|BE1`;
+const P26=RAW26.split("\n").map(r=>{const p=r.split("|");return{n:p[0],s:p[1],a:p[2],p:p[3],c:p[4],cb:p[5],r:+p[6],lv:p[7].split(" "),t:+p[8],o:p[9]}});
+/* 2025: points in the sheet's column order (ENG,KISW,MATH,INT SCI,AGR,SST,CRE,CA&S,PRE-TECH); ORD maps them to SUB order. Levels are derived from points. */
+const RAW25=`Kalonzo Parkusaa|m|A000939431|5 6 5 7 6 7 6 7 6|55|ME|ONTULILI HIGH
+Tetia Molel|m|A000120749|4 6 7 7 6 6 6 6 5|53|ME|NANYUKI HIGH
+Vivian Kimiri Sopiato|f|A001324599|5 5 4 7 6 6 6 6 4|49|ME|KIBIRICHIA GIRLS
+Serita Ngilicho|f|A001016619|5 6 4 7 6 6 5 5 4|48|ME|KIBIRICHIA GIRLS
+Wilson Saaya|m|A000115926|3 5 5 7 6 6 5 6 4|47|ME|NGARENDARE MIXED
+Nalenkei Morijo|f|A000564033|4 5 5 7 6 5 5 5 5|47|ME|NGARENDARE MIXED
+Lucy Lerumpe Kiyaa|f|A001066490|5 6 4 6 5 5 5 6 4|46|ME|NGARENDARE MIXED
+Katugi Kilwa|f|A000665086|4 5 3 7 6 5 5 5 5|45|ME|LOISE NANYUKI GIRLS
+Dismus Antony|m|A000652014|4 5 4 7 5 4 5 5 4|43|AE|MARARAL HIGH
+Rodah Soari|f|A000990186|5 5 3 6 5 5 5 5 4|43|AE|ELSA-ISIOLO
+Lomunyak Leruso|m|A002473994|4 5 3 6 5 5 6 5 3|42|AE|NGARENDARE MIXED
+Saningo Seniura|m|A000241836|3 4 5 6 5 5 5 5 3|41|AE|NGARENDARE MIXED
+Ketoo Morijo|m|A000661125|3 5 5 7 4 4 3 5 3|39|AE|NGARENDARE MIXED
+Sarah Morijo|f|A000680430|4 5 3 5 4 4 4 5 3|37|AE|NGARENDARE MIXED
+Barack Ngila|m|A001139437|3 4 3 5 4 5 4 5 3|36|AE|NGARENDARE MIXED
+Kanana Kilua|f|A000710465|3 4 3 5 4 4 3 5 4|35|AE|NGARENDARE MIXED
+Loyau Lerumpe Kiyaa|m|A001071723|3 4 3 5 5 3 3 5 3|34|AE|NGARENDARE MIXED
+Partasian Gilisho|f|A000664981|3 3 3 4 4 4 4 5 2|32|AE|NGARENDARE MIXED
+Prince Simaloi|f|A000226830|3 3 3 5 4 3 3 5 2|31|AE|NGARENDARE MIXED
+Caroline Sukuto|f|A000287231|3 3 3 4 4 3 3 5 3|31|AE|NGARENDARE MIXED
+Emulator Nalit|f|A000331559|3 3 3 4 4 4 3 4 3|31|AE|ST. FRANCIS GIRLS
+Jane Morijo|f|A000495576|3 3 3 4 3 3 3 5 3|30|AE|NGARENDARE MIXED
+Saina Morijo|f|A000621960|3 3 3 5 4 3 3 4 2|30|AE|NGARENDARE MIXED
+Susan Legei|f|A000769925|3 3 3 4 4 3 3 5 2|30|AE|NGARENDARE MIXED
+Jojina Rosemary|f|A001220275|2 3 1 4 4 3 3 4 3|27|AE|NGARENDARE MIXED
+Saruni Morijo|m|A001206401|2 3 2 4 4 3 2 4 2|26|BE|NGARENDARE MIXED
+William Gilisho|m|A000467462|3 3 2 4 2 3 2 3 2|24|BE|NOT KNOWN
+Ann Kamunyoya Nyausi|f|A001202647||||MISSED`;
+const LV=["BE2","BE1","AE2","AE1","ME2","ME1","EE2","EE1"],ORD=[0,1,2,3,5,6,8,4,7];
+const P25=RAW25.split("\n").map(r=>{const p=r.split("|"),pt=p[3]?p[3].split(" ").map(Number):[];return{n:p[0],g:p[1]==="m"?"Male":"Female",s:p[6]||"",a:p[2],p:"",c:"",cb:"",r:0,lv:pt.length?ORD.map(i=>LV[pt[i]-1]):[],t:pt.length?+p[4]:0,o:p[5]||"NR",nr:!pt.length}});
+P25.filter(x=>!x.nr).forEach((x,_,a)=>x.r=1+a.filter(y=>y.t>x.t).length);
+let D=P26;
+const $=id=>document.getElementById(id);
+let tab="Learners",q="",fp="",fc="",fl="",so="r",yr="2026";
+const YR={"2026":P26,"2025":P25};
+const SUBT={"2026":"KJSEA 2026 · Placement slips of 20 December 2026 · Admission letters from 30 December 2026","2025":"KJSEA 2025 results analysis · Sang’a Junior School"};
+const hasP=()=>true,hasPath=()=>D.some(x=>x.p);
+const band=t=>t>=72?"Traditional national schools":t>=63?"Promoted national schools":t>=54?"Top extra-county schools":t>=45?"Promoted extra-county schools":t>=36?"County schools, balanced academic pressure":t>=27?"County schools, close mentorship":t>=18?"Boarding sub-county schools":"Sub-county day schools";
+const pill=l=>`<span class="pill ${l.slice(0,2)}">${l}</span>`;
+const cnt=k=>D.reduce((m,x)=>(m[x[k]]=(m[x[k]]||0)+1,m),{});
+const pc=x=>x.p==="STEM"?"var(--st)":x.p?"var(--ss)":"var(--pr)";
+const c4=a=>`<div class="grid">${a.map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join("")}</div>`;
+function nav(){$("nav").innerHTML=[["Learners","Learners"],["Schools","Schools"],["Analysis","Analysis"]].map(([t,l])=>`<button class="${t===tab?"on":""}" onclick="tab='${t}';draw()">${l}</button>`).join("")}
+function stats(){const V=D.filter(x=>!x.nr);
+if(hasPath()){const p=cnt("p");return c4([[D.length,"Learners"],[p.STEM||0,"STEM"],[p["SOCIAL SCIENCES"]||0,"Social Sci."],[new Set(D.map(x=>x.s)).size,"Schools"]])}
+return c4([[D.length,"Learners"],[V.length?(V.reduce((t,x)=>t+x.t,0)/V.length).toFixed(1):"–","Average /72"],[V.length?Math.max(...V.map(x=>x.t)):"–","Top score"],[V.filter(x=>x.o==="ME").length,"ME level"]])}
+function list(){let a=D.filter(x=>(x.n+x.s+x.a).toLowerCase().includes(q.toLowerCase())&&(!fp||x.p===fp||x.g===fp)&&(!fc||x.c===fc)&&(!fl||x.o.slice(0,2)===fl));
+a.sort((x,y)=>so==="n"?x.n.localeCompare(y.n):so==="t"?y.t-x.t:(x.r||99)-(y.r||99)||y.t-x.t);
+$("lst").innerHTML=`<div class="mu" style="margin-bottom:6px">${a.length} learner(s)</div>`+a.map(x=>`<div class="card" onclick="show(${D.indexOf(x)})" style="border-left:5px solid ${pc(x)}"><div class="row"><b>${x.n}</b>${pill(x.o)}</div><div class="mu">${x.s?x.s+(x.c?" · "+x.c:""):"School not yet entered"}${x.g?" · "+x.g:""}</div><div class="row mu" style="margin-top:4px"><span>${x.p||(x.nr?"No results recorded":x.a)}</span><span>${x.nr?"":"Rank "+x.r+" · "+x.t+"/72"}</span></div>${admin?btns(D.indexOf(x)):""}</div>`).join("")||"<p class=mu>No matches.</p>"}
+function draw(){nav();const m=$("app"),P=hasPath();$("sub").textContent=SUBT[yr];$("yr").value=yr;$("adm").textContent=admin?"🔓 Admin on":"🔒 Admin";$("addyr").style.display=admin?"":"none";
+if(tab==="Learners"){
+m.innerHTML=stats()+(admin?bar():"")+`<button class="btn" style="width:100%;margin-bottom:10px" onclick="pdfAll()">⬇ Download PDF · all details ${yr}</button><input id="q" placeholder="Search name, school or assessment no." value="${q}"><div class="f"><select id="fp">${P?'<option value="">Pathway</option><option>STEM</option><option>SOCIAL SCIENCES</option>':'<option value="">Gender</option><option>Male</option><option>Female</option>'}</select>${P?`<select id="fc"><option value="">Cluster</option>${["C1","C2","C3","C4"].map(c=>`<option>${c}</option>`).join("")}</select>`:""}<select id="fl"><option value="">Level</option>${["EE","ME","AE","BE"].map(c=>`<option>${c}</option>`).join("")}</select></div><select id="so" style="margin-bottom:10px"><option value="r">Sort: KJSEA rank</option><option value="t">Sort: Total score</option><option value="n">Sort: Name</option></select><div id="lst"></div>`;
+$("fp").value=fp;if(P)$("fc").value=fc;$("fl").value=fl;$("so").value=so;
+$("q").oninput=e=>{q=e.target.value;list()};$("fp").onchange=e=>{fp=e.target.value;list()};if(P)$("fc").onchange=e=>{fc=e.target.value;list()};$("fl").onchange=e=>{fl=e.target.value;list()};$("so").onchange=e=>{so=e.target.value;list()};list()}
+else if(tab==="Schools"){const g={},NO="School not yet entered";[...D].sort((a,b)=>b.t-a.t).forEach(x=>(g[x.s||NO]=g[x.s||NO]||[]).push(x));
+m.innerHTML=(admin&&g[NO]?`<p class="mu">Tap a learner, then Edit, to enter the school admitted, or use “Paste schools” on the Learners tab.</p>`:"")+(Object.entries(g).sort((a,b)=>(a[0]===NO)-(b[0]===NO)||b[1].length-a[1].length).map(([s,a])=>`<div class="card"><div class="row"><b>${s}</b><span class="pill" style="background:var(--pr);color:var(--bg)">${a.length}</span></div>${a[0].c&&s!==NO?`<div class="mu">${a[0].c}</div>`:""}<div style="margin-top:4px;font-size:13px">${a.map(x=>`<a href="#" onclick="show(${D.indexOf(x)});return false" style="color:var(--pr)">${x.n}</a>`).join(" · ")}</div></div>`).join("")||"<p class=mu>No learners yet.</p>")}
+else{const V=D.filter(x=>!x.nr),N=V.length,p=cnt("p"),c=cnt("c"),gd=cnt("g");if(!N){m.innerHTML=stats()+"<p class=mu>No results yet.</p>";return}
+const bars=(o,fn)=>Object.entries(o).map(([k,v])=>`<div class="br"><u>${k}</u><div class="bar"><i style="width:${v/N*100}%${fn?";background:"+fn(k):""}"></i></div><em>${v} (${Math.round(v/N*100)}%)</em></div>`).join("");
+const lv={EE:0,ME:0,AE:0,BE:0};V.forEach(x=>lv[x.o.slice(0,2)]++);
+const avg=SUB.map((s,i)=>[s,V.reduce((t,x)=>t+PT[x.lv[i]],0)/N]);
+const top=[...V].sort((a,b)=>b.t-a.t).slice(0,5),H=t=>`<div class="card"><h3 style="margin-top:0">${t}</h3>`;
+m.innerHTML=stats()+(P?H("Pathway")+bars(p,k=>k==="STEM"?"var(--st)":"var(--ss)")+"</div>"+H("School cluster")+bars(c)+"</div>":H("Gender")+bars(gd)+"</div>")+H("Overall performance level")+bars(lv)+"</div>"+H("Average score by subject (max 8)")+avg.map(([s,v])=>`<div class="br"><u>${s}</u><div class="bar"><i style="width:${v/8*100}%"></i></div><em>${v.toFixed(1)}</em></div>`).join("")+"</div>"+H("Top 5 by total")+top.map((x,i)=>`<div class="row" style="margin:4px 0"><span>${i+1}. ${x.n}</span><span class="mu">${x.t}/72${x.s?" · "+x.s:""}</span></div>`).join("")+`<p class="mu" style="margin-bottom:0">Average total: ${(V.reduce((t,x)=>t+x.t,0)/N).toFixed(1)}/72${N<D.length?" · "+(D.length-N)+" learner(s) with no results excluded":""}</p></div>`}}
+/* ---- Admin: PIN-locked editing, saved in this browser (localStorage) ---- */
+let HUB=false,HDB=null,LOGO="",admin=false;const SK="sanga_placements_v1",LVS=["EE1","EE2","ME1","ME2","AE1","AE2","BE1","BE2"];
+const HS=t=>{let h=5381;for(const c of t)h=(h*33+c.charCodeAt(0))>>>0;return ""+h};
+let PIN="";try{PIN=localStorage.getItem(SK+"_pin")||"";const S=JSON.parse(localStorage.getItem(SK)||"null");if(S&&S["2025"])S["2025"].forEach(x=>{if(!x.s){const y=P25.find(z=>z.a===x.a);if(y&&y.s)x.s=y.s}});if(S)Object.keys(S).forEach(y=>YR[y]=S[y])}catch(e){}
+D=YR[yr]||P26;
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(YR))}catch(e){toast("Could not save on this device")}};
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2600)}
+function openM(h){$("mb").innerHTML=`<button class="x" onclick="closeM()">✕</button>`+h;$("md").style.display="flex"}
+function closeM(){$("md").style.display="none"}
+function yrSel(){$("yr").innerHTML=Object.keys(YR).sort().reverse().map(y=>`<option>${y}</option>`).join("")}
+const fi=(id,l,v,t="text")=>`<label class="mu">${l}</label><input id="${id}" type="${t}" value="${String(v).replace(/"/g,"&quot;")}">`;
+const fs=(id,l,o,v)=>`<label class="mu">${l}</label><select id="${id}">${o.map(a=>`<option value="${a[0]}"${a[0]===v?" selected":""}>${a[1]}</option>`).join("")}</select>`;
+const bar=()=>`<div class="card" style="border-color:var(--pr)"><div class="row" style="flex-wrap:wrap;justify-content:flex-start;gap:6px"><button class="btn" onclick="editF(-1)">＋ Learner</button><button class="btn" onclick="yrForm()">＋ Year</button><button class="btn" onclick="impForm()">Paste schools</button><button class="btn" onclick="pinForm()">Change PIN</button><button class="btn dng" onclick="resetForm()">Reset data</button></div><div class="mu" style="margin-top:6px">Edit mode is on. Tap a learner to edit or delete. Changes are saved on this device only.</div></div>`;
+/* ---- PDF export (jsPDF + autoTable; inside the hub it uses the hub's copies and school crest) ---- */
+const JS=()=>{try{if(HUB&&parent.jspdf)return parent.jspdf}catch(e){}return window.jspdf};
+function pdfStart(o,title,sub){const J=JS();if(!J||!J.jsPDF){toast("PDF tool not loaded. Check your connection.");return null}
+const doc=new J.jsPDF(o),W=doc.internal.pageSize.getWidth();doc.setFillColor(27,67,50);doc.rect(0,0,W,22,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("Sang'a Comprehensive School",14,10);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(title,14,17);
+if(LOGO)try{doc.addImage(LOGO,"PNG",W-14-16,3,16,16)}catch(e){}
+doc.setTextColor(90);doc.setFontSize(8);doc.text(sub,14,28);return doc}
+const today=()=>new Date().toLocaleDateString("en-GB");
+function pdfAll(){const P=D.some(x=>x.p||x.cb),G=D.some(x=>x.g),doc=pdfStart({orientation:"landscape",format:"a4"},"Senior School Placements · KJSEA "+yr,D.length+" learners · generated "+today());if(!doc)return;
+const head=[["#","Learner","Assessment no.",...(G?["Gender"]:[]),"School admitted",...(P?["Pathway","Cluster"]:[]),"Rank",...SUB,"Total /72","Level"]];
+const body=[...D].sort((a,b)=>(a.r||99)-(b.r||99)||b.t-a.t).map((x,i)=>[i+1,x.n+(x.cb?"\n"+x.cb:""),x.a,...(G?[x.g||""]:[]),x.s||"-",...(P?[x.p||"-",x.c||"-"]:[]),x.nr?"-":x.r,...SUB.map((s,k)=>x.nr?"-":x.lv[k]+" ("+PT[x.lv[k]]+")"),x.nr?"-":x.t,x.o]);
+doc.autoTable({head,body,startY:32,styles:{fontSize:6.5,cellPadding:1.3},headStyles:{fillColor:[27,67,50]},alternateRowStyles:{fillColor:[240,245,242]},margin:{left:8,right:8}});
+doc.save("Sanga_Placements_"+yr+".pdf")}
+function pdfOne(i){const x=D[i],doc=pdfStart({format:"a4"},"Learner placement details · KJSEA "+yr,"Generated "+today());if(!doc)return;
+doc.setTextColor(20);doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text(x.n,14,40);
+const info=[["Assessment no.",x.a],["Senior school admitted",x.s||"Not yet entered"],...(x.p?[["Pathway",x.p],["Cluster",x.c||"-"]]:[]),...(x.cb?[["Subject combination",x.cb]]:[]),...(x.g?[["Gender",x.g]]:[]),["KJSEA rank",x.nr?"-":x.r],["Total",x.nr?"No results recorded":x.t+" / 72"],["Overall level",x.o]];
+doc.autoTable({startY:46,body:info,theme:"grid",styles:{fontSize:10},columnStyles:{0:{fontStyle:"bold",fillColor:[240,245,242],cellWidth:55}},margin:{left:14,right:14}});
+if(!x.nr)doc.autoTable({startY:doc.lastAutoTable.finalY+8,head:[["Subject","Level","Score (max 8)"]],body:SUB.map((s,k)=>[s,x.lv[k],PT[x.lv[k]]]),headStyles:{fillColor:[27,67,50]},styles:{fontSize:10},margin:{left:14,right:14}});
+doc.save(x.n.replace(/\s+/g,"_")+"_"+yr+".pdf")}
+function adminToggle(){if(admin){admin=false;draw();return}
+openM(`<h2 style="margin:0 0 8px">${PIN?"Admin sign in":"Set admin PIN"}</h2><p class="mu">${PIN?"Enter the admin PIN to edit.":"Choose a PIN (at least 4 digits) to lock editing on this device."}</p><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button class="btn" style="margin-top:10px;width:100%" onclick="pinGo()">${PIN?"Unlock":"Save PIN and unlock"}</button>`)}
+function pinGo(){const v=$("pin").value;if(PIN){if(HS(v)!==PIN)return toast("Wrong PIN")}else{if(v.length<4)return toast("Use at least 4 digits");PIN=HS(v);try{localStorage.setItem(SK+"_pin",PIN)}catch(e){}}admin=true;closeM();draw()}
+function pinForm(){openM(`<h2 style="margin:0 0 8px">Change PIN</h2><input id="pin" type="password" inputmode="numeric" placeholder="New PIN (4+ digits)"><button class="btn" style="margin-top:10px;width:100%" onclick="pinSave()">Save PIN</button>`)}
+function pinSave(){const v=$("pin").value;if(v.length<4)return toast("Use at least 4 digits");PIN=HS(v);try{localStorage.setItem(SK+"_pin",PIN)}catch(e){}closeM();toast("PIN saved")}
+function yrForm(){openM(`<h2 style="margin:0 0 8px">Add year</h2>${fi("f_y","Year (e.g. 2027)","","number")}<button class="btn" style="width:100%;margin-top:10px" onclick="yrGo()">Add year</button>`)}
+function yrGo(){const y=$("f_y").value.trim();if(!/^20\d\d$/.test(y)||YR[y])return toast("Enter a new 4-digit year");YR[y]=[];yr=y;D=YR[y];tab="Learners";save();yrSel();closeM();draw()}
+const gate=w=>`${fi("f_d","Type "+w+" to confirm","")}<label class="mu">Admin PIN</label><input id="f_pin" type="password" inputmode="numeric">`;
+const btns=i=>`<div class="row" style="margin-top:8px;gap:8px;justify-content:flex-start"><button class="btn" onclick="event.stopPropagation();editF(${i})">Edit</button><button class="btn dng" onclick="event.stopPropagation();delF(${i})">Delete</button></div>`;
+const chk=w=>{if($("f_d").value.trim().toUpperCase()!==w){toast("Type "+w+" to confirm");return false}if(HS($("f_pin").value)!==PIN){toast("Wrong PIN");return false}return true};
+function resetForm(){openM(`<h2 style="margin:0 0 8px;color:#dc2626">Reset all data?</h2><p>All edits, added learners and added years on this device will be lost and the original imported 2025 and 2026 data restored.</p>${gate("RESET")}<div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:1" onclick="closeM()">Cancel</button><button class="btn dng" style="flex:1" onclick="resetGo()">Reset</button></div>`)}
+function resetGo(){if(!chk("RESET"))return;try{localStorage.removeItem(SK)}catch(e){}location.reload()}
+const AUTO=()=>yr==="2025";
+function editF(i){const x=i>=0?D[i]:{n:"",a:"",s:"",p:"",c:"",cb:"",r:0,lv:[],t:0,o:"AE2",g:"Female"},lo=[["","—"],...LVS.map(l=>[l,l])],A=AUTO();
+openM(`<h2 style="margin:0 0 8px">${i>=0?"Edit learner":"Add learner"} · ${yr}</h2>`+fi("f_n","Learner name",x.n)+fi("f_a","Assessment number",x.a)+fi("f_s","Senior school admitted",x.s)+fs("f_p","Pathway",[["","—"],["STEM","STEM"],["SOCIAL SCIENCES","SOCIAL SCIENCES"],["ARTS & SPORTS","ARTS & SPORTS"]],x.p)+fs("f_c","Cluster",[["","—"],...["C1","C2","C3","C4"].map(c=>[c,c])],x.c)+fi("f_cb","Subject combination",x.cb)+(x.g||A?fs("f_g","Gender",[["Male","Male"],["Female","Female"]],x.g||"Female"):"")+(A?"":fi("f_r","KJSEA rank",x.r,"number")+fs("f_o","Overall level",LVS.map(l=>[l,l]),x.o))+`<h3>Subject levels (leave all blank if no results)</h3><div class="f">`+SUB.map((s,k)=>fs("f_l"+k,s,lo,x.lv[k]||"")).join("")+`</div><button class="btn" style="width:100%;margin-top:6px" onclick="saveF(${i})">Save</button>`)}
+function rerank(){if(!AUTO())return;const V=D.filter(x=>!x.nr);D.forEach(x=>x.r=x.nr?0:1+V.filter(y=>y.t>x.t).length)}
+function saveF(i){const g=id=>$(id)?$(id).value.trim():"",n=g("f_n");if(!n)return toast("Enter the learner’s name");
+const lv=SUB.map((s,k)=>$("f_l"+k).value),f=lv.filter(Boolean).length;if(f&&f<9)return toast("Fill all 9 subjects, or leave all blank");
+const nr=!f,t=nr?0:lv.reduce((a,l)=>a+PT[l],0),x=i>=0?D[i]:{};
+Object.assign(x,{n,a:g("f_a"),lv:nr?[]:lv,t,nr,s:g("f_s"),p:g("f_p"),c:g("f_c"),cb:g("f_cb")});
+if($("f_g"))x.g=g("f_g");
+if(AUTO())x.o=nr?"NR":t>=63?"EE":t>=45?"ME":t>=27?"AE":"BE";else{x.r=+g("f_r")||0;x.o=nr?"NR":g("f_o")}
+if(i<0)D.push(x);rerank();save();closeM();draw();toast("Saved")}
+function impForm(){openM(`<h2 style="margin:0 0 8px">Paste schools admitted</h2><p class="mu">One learner per line: assessment number, school, then optionally pathway and cluster. Separate with a comma or a tab (you can paste straight from Excel).</p><textarea id="f_t" rows="8" placeholder="A000939431, ALLIANCE BOYS" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px"></textarea><button class="btn" style="width:100%;margin-top:10px" onclick="impGo()">Update learners</button>`)}
+function impGo(){let ok=0;const bad=[];$("f_t").value.split("\n").forEach(l=>{const p=l.split(/\t|,/).map(z=>z.trim());if(p.length<2||!p[0])return;const x=D.find(y=>y.a.toUpperCase()===p[0].toUpperCase());if(!x){bad.push(p[0]);return}x.s=p[1];if(p[2])x.p=p[2].toUpperCase();if(p[3])x.c=p[3].toUpperCase();ok++});save();closeM();draw();toast(ok+" updated"+(bad.length?" · not found: "+bad.join(", "):""))}
+function delF(i){openM(`<h2 style="margin:0 0 8px;color:#dc2626">Delete learner?</h2><p><b>${D[i].n}</b> (${yr}) will be permanently removed on this device. This cannot be undone.</p>${gate("DELETE")}<div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:1" onclick="closeM()">Cancel</button><button class="btn dng" style="flex:1" onclick="delGo(${i})">Delete</button></div>`)}
+function delGo(i){if(!chk("DELETE"))return;D.splice(i,1);rerank();save();closeM();draw();toast("Deleted")}
+yrSel();
+$("yr").onchange=e=>{yr=e.target.value;D=YR[yr];q=fp=fc=fl="";so="r";draw()};
+function show(i){const x=D[i];$("mb").innerHTML=`<button class="x" onclick="$('md').style.display='none'">✕</button><h2 style="margin:0">${x.n}</h2><div class="mu">Assessment no. ${x.a}</div><div style="margin:8px 0">${pill(x.o)} ${x.nr?"No results recorded":`<b>${x.t}/72</b> · KJSEA rank ${x.r}`}</div>
+<div class="card"><div class="mu">Senior school admitted</div><b>${x.s||"School not yet entered"}</b>${x.p?`<div class="mu" style="margin-top:6px">Pathway: ${x.p}${x.c?" · Cluster "+x.c:""}</div>`:""}${x.cb?`<div class="mu">Subjects: ${x.cb}</div>`:""}${x.g?`<div class="mu">${x.g}</div>`:""}</div><h3>Subject performance</h3>`+(x.nr?[]:SUB).map((s,k)=>`<div class="br"><u style="width:92px">${s}</u><div class="bar"><i style="width:${PT[x.lv[k]]/8*100}%"></i></div><em>${pill(x.lv[k])} ${PT[x.lv[k]]}</em></div>`).join("")+`<button class="btn" style="width:100%;margin-top:14px" onclick="pdfOne(${i})">⬇ Download PDF</button>`+(admin?`<div class="row" style="margin-top:8px;gap:8px"><button class="btn" style="flex:1" onclick="editF(${i})">Edit</button><button class="btn dng" style="flex:1" onclick="delF(${i})">Delete</button></div>`:"");$("md").style.display="flex"}
+$("md").onclick=e=>{if(e.target.id==="md")$("md").style.display="none"};
+draw();
+</script></body></html>
